@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="description" content="snatn Pro - Sanatan Dharma Digital Platform. Watch Bhakti Videos, Bhajan, Katha">
+<title>snatn Pro - Sanatan Dharma</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+body{background:#0f0f0f;color:#fff;padding-bottom:80px}
+header{position:fixed;top:0;left:0;right:0;background:#212121;padding:12px;z-index:100;border-bottom:1px solid #333;display:flex;align-items:center;gap:10px}
+.logo{font-weight:bold;font-size:20px;color:#ff0000}
+.search{flex:1;padding:8px 12px;background:#121212;border:1px solid #333;border-radius:20px;color:#fff}
+.filters{position:fixed;top:60px;left:0;right:0;background:#212121;padding:10px;display:flex;gap:8px;overflow-x:auto;z-index:99;border-bottom:1px solid #333}
+.filters button{padding:6px 14px;border:none;border-radius:16px;background:#333;color:#fff;white-space:nowrap;cursor:pointer;font-size:13px}
+.filters button.active{background:#fff;color:#000}
+.content{margin-top:115px;padding:15px;display:none}
+.content.active{display:block}
+.video-item{background:#212121;border-radius:12px;overflow:hidden;margin-bottom:15px;cursor:pointer;position:relative}
+.video-item iframe{width:100%;height:200px;background:#000;border:none;pointer-events:none}
+.video-item video{width:100%;height:200px;object-fit:cover;background:#000}
+.video-info{padding:12px}
+.video-title{font-size:15px;margin-bottom:5px;font-weight:500}
+.video-meta{font-size:12px;color:#aaa}
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:#212121;display:flex;justify-content:space-around;padding:10px 0;border-top:1px solid #333;z-index:1000}
+.nav-btn{background:none;border:none;color:#aaa;cursor:pointer;font-size:11px;text-align:center;width:20%}
+.nav-btn.active{color:#fff}
+.nav-btn span{display:block;font-size:24px;margin-bottom:2px}
+.fab{position:fixed;bottom:85px;right:20px;width:56px;height:56px;border-radius:50%;background:#ff0000;border:none;font-size:28px;color:#fff;cursor:pointer;z-index:999;box-shadow:0 4px 12px rgba(255,0,0,0.5)}
+.modal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.95);z-index:10000;overflow-y:auto}
+.modal-box{background:#212121;margin:20px;border-radius:12px;padding:20px;max-height:90vh;overflow-y:auto}
+.close{float:right;font-size:32px;cursor:pointer;color:#fff}
+#player{width:100%;aspect-ratio:16/9;border:none;border-radius:8px;margin:10px 0;background:#000}
+.btn-row{display:flex;gap:8px;margin:15px 0;flex-wrap:wrap}
+.btn{background:#333;border:none;color:#fff;padding:10px 16px;border-radius:20px;cursor:pointer;font-size:14px}
+.btn.liked{background:#065fd4}
+.btn.snatn{background:#ff6b00}
+.desc{display:none;background:#333;padding:12px;border-radius:8px;margin-top:10px}
+.input{width:100%;padding:12px;margin:10px 0;background:#121212;border:1px solid #333;color:#fff;border-radius:6px;font-size:15px}
+.btn-full{width:100%;padding:12px;background:#ff0000;border:none;color:#fff;border-radius:6px;cursor:pointer;font-size:16px;font-weight:bold;margin-top:10px}
+.error{color:#ff4444;font-size:13px;margin:5px 0;min-height:18px}
+.profile{text-align:center;padding:30px}
+.stats{display:flex;justify-content:center;gap:30px;margin:20px 0;flex-wrap:wrap}
+.stat{text-align:center}
+.stat-num{font-size:24px;font-weight:bold}
+.stat-label{font-size:12px;color:#aaa}
+.empty{text-align:center;padding:60px 20px;color:#aaa;font-size:16px}
+.toast{position:fixed;bottom:100px;left:50%;transform:translateX(-50%);background:#333;color:#fff;padding:12px 20px;border-radius:8px;z-index:10001;display:none}
+.del-btn{position:absolute;top:10px;right:10px;background:#ff0000;border:none;color:#fff;width:30px;height:30px;border-radius:50%;cursor:pointer;font-size:18px;z-index:10}
+.yt-badge{position:absolute;top:10px;left:10px;background:#ff0000;color:#fff;padding:4px 8px;border-radius:4px;font-size:11px;font-weight:bold;z-index:10}
+footer{background:#212121;padding:25px 15px;margin-top:40px;border-top:1px solid #333}
+.footer-links{text-align:center;margin:20px 0}
+.footer-links a{color:#aaa;margin:0 12px;font-size:13px;text-decoration:none}
+.footer-links a:hover{color:#fff}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">🕉️ snatn</div>
+  <input type="text" class="search" id="search" placeholder="Search" onkeyup="if(event.key==='Enter')searchVid()">
+</header>
+
+<div class="filters">
+  <button class="active" onclick="filter('all',this)">All</button>
+  <button onclick="filter('trending',this)">🔥 Trending</button>
+  <button onclick="filter('music',this)">🎵 Music</button>
+  <button onclick="filter('bhakti',this)">🕉️ Bhakti</button>
+  <button onclick="filter('gaming',this)">🎮 Gaming</button>
+</div>
+
+<div class="content active" id="homeContent"></div>
+<div class="content" id="shortsContent"></div>
+<div class="content" id="trendingContent"></div>
+<div class="content" id="profileContent"></div>
+
+<!-- Contact Page -->
+<div class="content" id="contactContent">
+  <div class="modal-box" style="margin:0">
+    <h2 style="text-align:center;margin-bottom:20px;color:#ff6b00">📞 Contact Us</h2>
+    <div style="background:#333;padding:20px;border-radius:12px;margin-bottom:15px">
+      <h3 style="color:#ff6b00;margin-bottom:10px">🕉️ snatn Pro</h3>
+      <p style="margin:10px 0;font-size:15px">📧 Email: <a href="mailto:snatn@gmail.com" style="color:#065fd4">snatn@gmail.com</a></p>
+      <p style="margin:10px 0;font-size:15px">📱 WhatsApp: <a href="https://wa.me/91+7851946473" style="color:#25D366">+91 98765 43210</a></p>
+      <p style="margin:10px 0;font-size:15px">📍 Location: Doongri Kalan, Rajasthan, India</p>
+      <p style="margin:10px 0;font-size:15px">⏰ Time: 9 AM - 9 PM</p>
+    </div>
+    <h3 style="margin:20px 0 10px">Message भेजें</h3>
+    <input type="text" id="contactName" placeholder="आपका नाम *" class="input">
+    <input type="email" id="contactEmail" placeholder="Email *" class="input">
+    <textarea id="contactMsg" placeholder="Message लिखें..." rows="4" class="input"></textarea>
+    <button class="btn-full" onclick="sendContact()">WhatsApp पे भेजें</button>
+  </div>
+</div>
+
+<!-- About Page -->
+<div class="content" id="aboutContent">
+  <div class="modal-box" style="margin:0">
+    <h2 style="text-align:center;margin-bottom:20px;color:#ff6b00">🕉️ About snatn Pro</h2>
+    <p style="margin:15px 0;line-height:1.8;font-size:15px">
+      <b>snatn Pro</b> एक Sanatan Dharma Digital Platform है जहाँ आप Bhakti Videos, Bhajan, Katha, Aarti और Sanatan संस्कृति से जुड़ी Content देख सकते हैं।
+    </p>
+    <p style="margin:15px 0;line-height:1.8;font-size:15px">
+      <b>हमारा उद्देश्य:</b> Sanatan Dharma की महान परंपरा को Digital दुनिया में पहुंचाना और नई Generation को अपनी संस्कृति से जोड़ना। हम Quality Content Provide करते हैं जो आपकी Spiritual Journey में Help करे।
+    </p>
+    <p style="margin:15px 0;line-height:1.8;font-size:15px">
+      <b>Founded:</b> April 2026<br>
+      <b>Founder:</b> snatn Team<br>
+      <b>Location:</b> Doongri Kalan, Rajasthan, India<br>
+      <b>Email:</b> snatn@gmail.com
+    </p>
+    <p style="margin-top:25px;text-align:center;color:#ff6b00;font-weight:bold;font-size:18px">जय सनातन धर्म 🚩</p>
+  </div>
+</div>
+
+<!-- Privacy Policy Page -->
+<div class="content" id="privacyContent">
+  <div class="modal-box" style="margin:0">
+    <h2 style="text-align:center;margin-bottom:20px;color:#ff6b00">🔒 Privacy Policy</h2>
+    <p style="margin:15px 0;line-height:1.8;font-size:14px;color:#ccc">Last Updated: 25 April 2026</p>
+
+    <h3 style="margin:20px 0 10px;color:#fff">1. Information We Collect</h3>
+    <p style="margin:10px 0;line-height:1.8;font-size:14px">snatn Pro आपका Name, Email, Phone Number Local Storage में Save करता है Login के लिए। Video Likes, Views, Watch History भी Browser में Store होती है। हम Server पे आपका Data Save नहीं करते।</p>
+
+    <h3 style="margin:20px 0 10px;color:#fff">2. How We Use Your Information</h3>
+    <p style="margin:10px 0;line-height:1.8;font-size:14px">आपका Data सिर्फ Website Function के लिए Use होता है जैसे Login, Video Recommendations। हम Third Party को आपका Personal Data Sell या Share नहीं करते।</p>
+
+    <h3 style="margin:20px 0 10px;color:#fff">3. Cookies & Third Party Ads</h3>
+    <p style="margin:10px 0;line-height:1.8;font-size:14px">Google AdSense और YouTube Ads दिखाने के लिए Cookies Use कर सकते हैं। ये Cookies आपके Browser में Save होती हैं। आप Browser Settings से Cookies Disable कर सकते हैं।</p>
+
+    <h3 style="margin:20px 0 10px;color:#fff">4. YouTube Embed</h3>
+    <p style="margin:10px 0;line-height:1.8;font-size:14px">हम YouTube Videos Embed करते हैं। YouTube अपनी Privacy Policy के अनुसार Data Collect कर सकता है।</p>
+
+    <h3 style="margin:20px 0 10px;color:#fff">5. Data Security</h3>
+    <p style="margin:10px 0;line-height:1.8;font-size:14px">हम आपका Data Secure रखने की पूरी कोशिश करते हैं। लेकिन Internet 100% Secure नहीं है।</p>
+
+    <h3 style="margin:20px 0 10px;color:#fff">6. Children's Privacy</h3>
+    <p style="margin:10px 0;line-height:1.8;font-size:14px">हमारी Service 13 साल से कम उम्र के बच्चों के लिए नहीं है।</p>
+
+    <h3 style="margin:20px 0 10px;color:#fff">7. Changes to Policy</h3>
+    <p style="margin:10px 0;line-height:1.8;font-size:14px">हम Privacy Policy Update कर सकते हैं। Changes इस Page पे Post किए जाएंगे।</p>
+
+    <h3 style="margin:20px 0 10px;color:#fff">8. Contact Us</h3>
+    <p style="margin:10px 0;line-height:1.8;font-size:14px">Privacy से Related कोई सवाल हो तो Contact करें: snatn@gmail.com</p>
+  </div>
+</div>
+
+<!-- Terms & Conditions Page -->
+<div class="content" id="termsContent">
+  <div class="modal-box" style="margin:0">
+    <h2 style="text-align:center;margin-bottom:20px;color:#ff6b00">📜 Terms & Conditions</h2>
+    <p style="margin:15px 0;line-height:1.8;font-size:14px;color:#ccc">Last Updated: 25 April 2026</p>
+
+    <h3 style="margin:20px 0 10px;color:#fff">1. Acceptance of Terms</h3>
+    <p style="margin:10px 0;line-height:1.8;font-size:14px">snatn Pro Use करके आप इन Terms & Conditions से Agree करते हैं। अगर Agree नहीं हैं तो Site Use मत करें।</p>
+
+    <h3 style="margin:20px 0 10px;color:#fff">2. User Account</h3>
+    <p style="margin:10px 0;line-height:1.8;font-size:14px">Account बनाने के लिए सही Information देना जरूरी है। एक User एक ही Account बना सकता है। गलत Information देने पर Account Delete हो सकता है।</p>
+
+    <h3 style="margin:20px 0 10px;color:#fff">3. User Content</h3>
+    <p style="margin:10px 0;line-height:1.8;font-size:14px">आप जो Video, Comment, Title Upload करते हैं उसकी पूरी जिम्मेदारी आपकी है। Copyright Infringement, Illegal, Hateful, Adult Content Strictly Ban है।</p>
+
+    <h3 style="margin:20px 0 10px;color:#fff">4. Prohibited Activities</h3>
+    <p style="margin:10px 0;line-height:1.8;font-size:14px">Spam, Hacking, Fake Accounts, Copyright Violation करने पर Account Permanently Ban होगा।</p>
+
+    <h3 style="margin:20px 0 10px;color:#fff">5. Intellectual Property</h3>
+    <p style="margin:10px 0;line-height:1.8;font-size:14px">snatn Pro का Logo, Design, Code हमारी Property है। Copy करना Illegal है।</p>
+
+    <h3 style="margin:20px 0 10px;color:#fff">6. Termination</h3>
+    <p style="margin:10px 0;line-height:1.8;font-size:14px">हम किसी भी Time बिना Notice के आपका Account Terminate कर सकते हैं अगर Terms Violate करते हैं।</p>
+
+    <h3 style="margin:20px 0 10px;color:#fff">7. Limitation of Liability</h3>
+    <p style="margin:10px 0;line-height:1.8;font-size:14px">Website "As Is" Provide की जाती है। किसी भी Loss/Damage के लिए हम Responsible नहीं हैं।</p>
+
+    <h3 style="margin:20px 0 10px;color:#fff">8. Governing Law</h3>
+    <p style="margin:10px 0;line-height:1.8;font-size:14px">ये Terms Indian Laws के अनुसार Govern होंगे। Dispute Jaipur Courts में Solve होंगे।</p>
+  </div>
+</div>
+
+<!-- Disclaimer Page -->
+<div class="content" id="disclaimerContent">
+  <div class="modal-box" style="margin:0">
+    <h2 style="text-align:center;margin-bottom:20px;color:#ff6b00">⚠️ Disclaimer</h2>
+
+    <h3 style="margin:20px 0 10px;color:#fff">1. Content Accuracy</h3>
+    <p style="margin:10px 0;line-height:1.8;font-size:14px">snatn Pro पर Videos Users द्वारा Upload की जाती हैं। हम Content की Accuracy, Completeness की Guarantee नहीं देते। Information Educational Purpose के लिए है।</p>
+
+    <h3 style="margin:20px 0 10px;color:#fff">2. YouTube Embedded Videos</h3>
+    <p style="margin:10px 0;line-height:1.8;font-size:14px">हम YouTube Videos Embed करते हैं। उन Videos के Copyright Owner YouTube या Original Creator हैं। हम सिर्फ Link Provide करते हैं।</p>
+
+    <h3 style="margin:20px 0 10px;color:#fff">3. External Links</h3>
+    <p style="margin:10px 0;line-height:1.8;font-size:14px">Website में Third Party Links हो सकते हैं। उन Sites के Content, Privacy Policy के लिए हम Responsible नहीं हैं।</p>
+
+    <h3 style="margin:20px 0 10px;color:#fff">4. Advertisements</h3>
+    <p style="margin:10px 0;line-height:1.8;font-size:14px">Google AdSense द्वारा दिखाए गए Ads Third Party Advertisers के हैं। Ad Content के लिए Advertiser Responsible है, हम नहीं।</p>
+
+    <h3 style="margin:20px 0 10px;color:#fff">5. No Professional Advice</h3>
+    <p style="margin:10px 0;line-height:1.8;font-size:14px">Videos में दी गई Religious/Spiritual Information General Guidance के लिए है। Personal Advice के लिए Guru/Pandit से Consult करें।</p>
+
+    <h3 style="margin:20px 0 10px;color:#fff">6. Fair Use</h3>
+    <p style="margin:10px 0;line-height:1.8;font-size:14px">Copyrighted Material Fair Use के तहत Educational/Commentary Purpose के लिए Use किया जा सकता है।</p>
+
+    <p style="margin-top:25px;text-align:center;font-size:13px;color:#aaa;line-height:1.6">By using snatn Pro, you acknowledge that you have read and agree to this disclaimer.</p>
+  </div>
+</div>
+
+<button class="fab" onclick="openUpload()">+</button>
+<div class="toast" id="toast"></div>
+
+<!-- Upload Modal -->
+<div id="uploadModal" class="modal">
+  <div class="modal-box">
+    <span class="close" onclick="closeUpload()">&times;</span>
+    <h3>Add Video</h3>
+    <button class="btn" onclick="toggleUploadType('file')" id="fileBtn" style="background:#ff0000;margin:5px">📁 File</button>
+    <button class="btn" onclick="toggleUploadType('youtube')" id="ytBtn" style="margin:5px">▶️ YouTube</button>
+    <div id="fileUpload">
+      <input type="file" id="fileIn" accept="video/*" class="input">
+    </div>
+    <div id="ytUpload" style="display:none">
+      <input type="text" id="ytLink" placeholder="YouTube Link: https://youtu.be/..." class="input">
+    </div>
+    <input type="text" id="titleIn" placeholder="Video Title *" class="input">
+    <textarea id="descIn" placeholder="Description..." rows="3" class="input"></textarea>
+    <select id="catIn" class="input">
+      <option value="all">All</option>
+      <option value="music">Music</option>
+      <option value="gaming">Gaming</option>
+      <option value="bhakti">Bhakti</option>
+    </select>
+    <button class="btn-full" onclick="uploadVid()">Add Video</button>
+  </div>
+</div>
+
+<!-- Player Modal -->
+<div id="playerModal" class="modal">
+  <div class="modal-box">
+    <span class="close" onclick="closePlayer()">&times;</span>
+    <div id="playerContainer"></div>
+    <h3 id="vTitle"></h3>
+    <p id="vMeta" style="color:#aaa;font-size:13px"></p>
+    <div class="btn-row">
+      <button class="btn" id="likeBtn" onclick="toggleLike()">👍 <span id="likeCnt">0</span></button>
+      <button class="btn" id="snatnBtn" onclick="toggleSnatn()">🕉️ <span id="snatnCnt">0</span></button>
+      <button class="btn" onclick="toggleDesc()">📝 Desc</button>
+      <button class="btn" onclick="shareVid()">📤 Share</button>
+    </div>
+    <div class="desc" id="descBox"></div>
+    <h4 style="margin-top:20px">More Videos</h4>
+    <div id="relatedVids"></div>
+  </div>
+</div>
+
+<div class="bottom-nav">
+  <button class="nav-btn active" onclick="showTab('home',this)">
+    <span>🏠</span>Home
+  </button>
+  <button class="nav-btn" onclick="showTab('shorts',this)">
+    <span>▶️</span>Shorts
+  </button>
+  <button class="nav-btn" onclick="showTab('trending',this)">
+    <span>🔥</span>Trending
+  </button>
+  <button class="nav-btn" onclick="showTab('profile',this)">
+    <span>👤</span>Profile
+  </button>
+  <button class="nav-btn" onclick="showTab('contact',this)">
+    <span>📞</span>Contact
+  </button>
+</div>
+
+<!-- Footer -->
+<footer>
+  <div style="text-align:center;margin-bottom:15px">
+    <h3 style="color:#ff0000;margin-bottom:10px">🕉️ snatn Pro</h3>
+    <p style="color:#aaa;font-size:13px">Sanatan Dharma Digital Platform</p>
+  </div>
+  <div class="footer-links">
+    <a href="#" onclick="showTab('about',this);return false">About</a>
+    <a href="#" onclick="showTab('privacy',this);return false">Privacy Policy</a>
+    <a href="#" onclick="showTab('terms',this);return false">Terms</a>
+    <a href="#" onclick="showTab('disclaimer',this);return false">Disclaimer</a>
+    <a href="#" onclick="showTab('contact',this);return false">Contact</a>
+  </div>
+  <p style="text-align:center;color:#666;font-size:12px;margin-top:15px">© 2026 snatn Pro. All Rights Reserved.</p>
+</footer>
+
+<script>
+let vids = JSON.parse(localStorage.getItem('snatn_vids')) || [];
+let user = JSON.parse(localStorage.getItem('snatn_user')) || null;
+let currentIdx = null;
+let uploadType = 'file';
+
+if(!vids.find(v => v.ytId === 'ghN1hthHV9I')){
+  vids.unshift({
+    title: "Sanatan Shorts 🕉️",
+    desc: "जय सनातन धर्म",
+    url: "",
+    ytId: "ghN1hthHV9I",
+    type: "youtube",
+    user: "snatn",
+    views: 0, likes: 0, snatn: 0, category: "bhakti",
+    liked: false, snatnPressed: false, comments: [],
+    date: new Date().toLocaleDateString('hi-IN')
+  });
+  localStorage.setItem('snatn_vids', JSON.stringify(vids));
+}
+
+function getYouTubeId(url) {
+  if(!url) return null;
+  let id = '';
+  if(url.includes('youtu.be/')) id = url.split('youtu.be/')[1].split('?')[0].split('&')[0];
+  else if(url.includes('shorts/')) id = url.split('shorts/')[1].split('?')[0].split('&')[0];
+  else if(url.includes('v=')) id = url.split('v=')[1].split('&')[0];
+  return id;
+}
+
+function toggleUploadType(type) {
+  uploadType = type;
+  document.getElementById('fileUpload').style.display = type==='file'?'block':'none';
+  document.getElementById('ytUpload').style.display = type==='youtube'?'block':'none';
+  document.getElementById('fileBtn').style.background = type==='file'?'#ff0000':'#333';
+  document.getElementById('ytBtn').style.background = type==='youtube'?'#ff0000':'#333';
+}
+
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.innerText = msg;
+  t.style.display = 'block';
+  setTimeout(() => t.style.display = 'none', 2000);
+}
+
+function renderVids(list = vids) {
+  const el = document.getElementById('homeContent');
+  if(list.length === 0){
+    el.innerHTML = '<div class="empty">📹 No videos yet<br>Click + to upload</div>';
+    return;
+  }
+  el.innerHTML = list.map((v,i) => {
+    const isYT = v.type === 'youtube';
+    const thumbnail = isYT? `<iframe src="https://www.youtube.com/embed/${v.ytId}?modestbranding=1&rel=0" frameborder="0"></iframe>` : `<video src="${v.url}" muted></video>`;
+    return `
+    <div class="video-item">
+      ${user && v.user === user.name? `<button class="del-btn" onclick="event.stopPropagation();deleteVid(${vids.indexOf(v)})">×</button>` : ''}
+      ${isYT? '<div class="yt-badge">▶️ YT</div>' : ''}
+      <div onclick="openVid(${vids.indexOf(v)})">
+        ${thumbnail}
+        <div class="video-info">
+          <div class="video-title">${v.title}</div>
+          <div class="video-meta">${v.user} • ${v.views} views • 🕉️ ${v.snatn||0}</div>
+        </div>
+      </div>
+    </div>
+  `}).join('');
+}
+
+function deleteVid(idx) {
+  if(confirm('Video Delete करनी है?')) {
+    vids.splice(idx, 1);
+    localStorage.setItem('snatn_vids', JSON.stringify(vids));
+    renderVids();
+    toast('Video Delete हो गई');
+  }
+}
+
+function showTab(tab, btn) {
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  if(btn && btn.classList.contains('nav-btn')) btn.classList.add('active');
+
+  document.querySelectorAll('.content').forEach(c => c.classList.remove('active'));
+
+  if(document.getElementById(tab+'Content')){
+    document.getElementById(tab+'Content').classList.add('active');
+  }
+
+  if(tab==='shorts') renderShorts();
+  if(tab==='trending') renderTrending();
+  if(tab==='profile') renderProfile();
+  window.scrollTo(0,0);
+}
+
+function renderShorts() {
+  const shorts = vids.filter(v => v.type === 'youtube');
+  const el = document.getElementById('shortsContent');
+  if(shorts.length === 0) {
+    el.innerHTML = '<div class="empty">▶️ Shorts Coming Soon</div>';
+    return;
+  }
+  el.innerHTML = shorts.map((v,i) => `
+    <div class="video-item" onclick="openVid(${vids.indexOf(v)})">
+      <div class="yt-badge">▶️ YT</div>
+      <iframe src="https://www.youtube.com/embed/${v.ytId}?modestbranding=1&rel=0" frameborder="0"></iframe>
+      <div class="video-info">
+        <div class="video-title">${v.title}</div>
+        <div class="video-meta">${v.user} • ${v.views} views</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderTrending() {
+  const trending = [...vids].sort((a,b) => (b.views+b.likes*2+b.snatn*3) - (a.views+a.likes*2+a.snatn*3)).slice(0,10);
+  const el = document.getElementById('trendingContent');
+  if(trending.length === 0) {
+    el.innerHTML = '<div class="empty">🔥 No trending videos</div>';
+    return;
+  }
+  el.innerHTML = trending.map((v,i) => `
+    <div class="video-item" onclick="openVid(${vids.indexOf(v)})">
+      <div style="position:absolute;top:10px;left:10px;background:#ff0000;color:#fff;padding:4px 8px;border-radius:4px;font-size:12px;font-weight:bold;z-index:1">#${i+1}</div>
+      ${v.type === 'youtube'? `<iframe src="https://www.youtube.com/embed/${v.ytId}?modestbranding=1&rel=0" frameborder="0"></iframe>` : `<video src="${v.url}" muted></video>`}
+      <div class="video-info">
+        <div class="video-title">${v.title}</div>
+        <div class="video-meta">${v.user} • ${v.views} views</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderProfile() {
+  const el = document.getElementById('profileContent');
+  if(!user) {
+    el.innerHTML = `
+      <div class="modal-box">
+        <h3>Login to snatn</h3>
+        <input type="text" id="nameIn" placeholder="Name" class="input">
+        <input type="email" id="emailIn" placeholder="Gmail ID" class="input">
+        <input type="tel" id="phoneIn" placeholder="Phone Number" maxlength="10" class="input">
+        <p id="loginErr" class="error"></p>
+        <button class="btn-full" onclick="login()">Login</button>
+      </div>
+    `;
+  } else {
+    const userVids = vids.filter(v => v.user === user.name);
+    const totalLikes = userVids.reduce((s,v) => s + v.likes, 0);
+    const totalSnatn = userVids.reduce((s,v) => s + (v.snatn||0), 0);
+    const totalViews = userVids.reduce((s,v) => s + v.views, 0);
+    el.innerHTML = `
+      <div class="profile">
+        <h3>${user.name}</h3>
+        <p>${user.email}</p>
+        <p>${user.phone}</p>
+        <div class="stats">
+          <div class="stat"><div class="stat-num">${userVids.length}</div><div class="stat-label">Videos</div></div>
+          <div class="stat"><div class="stat-num">${totalLikes}</div><div class="stat-label">Likes</div></div>
+          <div class="stat"><div class="stat-num">${totalSnatn}</div><div class="stat-label">🕉️ Snatn</div></div>
+          <div class="stat"><div class="stat-num">${totalViews}</div><div class="stat-label">Views</div></div>
+        </div>
+        <button class="btn-full" onclick="logout()" style="background:#333">Logout</button>
+      </div>
+    `;
+  }
+}
+
+function login() {
+  const name = document.getElementById('nameIn').value.trim();
+  const email = document.getElementById('emailIn').value.trim();
+  const phone = document.getElementById('phoneIn').value.trim();
+  const err = document.getElementById('loginErr');
+  err.innerText = '';
+  if(!name) return err.innerText = 'Name dalo';
+  if(!/^[a-zA-Z0-9._%+-]+@gmail\.com$/.test(email)) return err.innerText = 'Sahi Gmail dalo';
+  if(!/^[6-9]\d{9}$/.test(phone)) return err.innerText = '10 Digit Phone dalo';
+  user = {name,email,phone,loginTime: Date.now()};
+  localStorage.setItem('snatn_user', JSON.stringify(user));
+  localStorage.setItem('snatn_login_expiry', Date.now() + 365*24*60*60*1000);
+  renderProfile();
+  showTab('home', document.querySelectorAll('.nav-btn')[0]);
+  toast('Login Success! 🕉️');
+}
+
+function logout() {
+  user = null;
+  localStorage.removeItem('snatn_user');
+  renderProfile();
+  toast('Logged Out');
+}
+
+function openUpload() {
+  if(!user) {
+    toast('Pehle Login karo');
+    showTab('profile', document.querySelectorAll('.nav-btn')[3]);
+    return;
+  }
+  document.getElementById('uploadModal').style.display = 'block';
+}
+
+function closeUpload() {
+  document.getElementById('uploadModal').style.display = 'none';
+  document.getElementById('fileIn').value = '';
+  document.getElementById('ytLink').value = '';
+  document.getElementById('titleIn').value = '';
+  document.getElementById('descIn').value = '';
+}
+
+function uploadVid() {
+  const title = document.getElementById('titleIn').value.trim();
+  const desc = document.getElementById('descIn').value.trim();
+  const cat = document.getElementById('catIn').value;
+  if(!title) return toast('Title dalna जरूरी है');
+  let vidObj = {
+    title, desc: desc||'No description', user: user.name,
+    views: 0, likes: 0, snatn: 0, category: cat,
+    liked: false, snatnPressed: false, comments: [],
+    date: new Date().toLocaleDateString('hi-IN')
+  };
+  if(uploadType === 'youtube') {
+    const ytLink = document.getElementById('ytLink').value.trim();
+    const ytId = getYouTubeId(ytLink);
+    if(!ytId) return toast('Sahi YouTube Link dalo');
+    vidObj.type = 'youtube';
+    vidObj.ytId = ytId;
+    vidObj.url = '';
+  } else {
+    const file = document.getElementById('fileIn').files[0];
+    if(!file) return toast('Video select karo');
+    vidObj.type = 'file';
+    vidObj.url = URL.createObjectURL(file);
+  }
+  vids.unshift(vidObj);
+  localStorage.setItem('snatn_vids', JSON.stringify(vids));
+  renderVids();
+  closeUpload();
+  showTab('home', document.querySelectorAll('.nav-btn')[0]);
+  toast('✅ Video Add Ho Gayi!');
+}
+
+function openVid(idx) {
+  currentIdx = idx;
+  const v = vids[idx];
+  v.views++;
+  localStorage.setItem('snatn_vids', JSON.stringify(vids));
+  const playerContainer = document.getElementById('playerContainer');
+  if(v.type === 'youtube') {
+    playerContainer.innerHTML = `<iframe id="player" src="https://www.youtube.com/embed/${v.ytId}?autoplay=1&modestbranding=1&rel=0" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
+  } else {
+    playerContainer.innerHTML = `<video id="player" src="${v.url}" controls autoplay></video>`;
+  }
+  document.getElementById('vTitle').innerText = v.title;
+  document.getElementById('vMeta').innerText = `${v.user} • ${v.views} views • ${v.date}`;
+  document.getElementById('likeCnt').innerText = v.likes;
+  document.getElementById('snatnCnt').innerText = v.snatn||0;
+  document.getElementById('descBox').innerText = v.desc;
+  document.getElementById('likeBtn').classList.toggle('liked', v.liked);
+  document.getElementById('snatnBtn').classList.toggle('snatn', v.snatnPressed);
+  renderRelated(v.category, idx);
+  document.getElementById('playerModal').style.display = 'block';
+}
+
+function closePlayer() {
+  document.getElementById('playerModal').style.display = 'none';
+  document.getElementById('playerContainer').innerHTML = '';
+  renderVids();
+}
+
+function toggleLike() {
+  const v = vids[currentIdx];
+  v.liked =!v.liked;
+  v.likes += v.liked? 1 : -1;
+  localStorage.setItem('snatn_vids', JSON.stringify(vids));
+  document.getElementById('likeCnt').innerText = v.likes;
+  document.getElementById('likeBtn').classList.toggle('liked', v.liked);
+}
+
+function toggleSnatn() {
+  const v = vids[currentIdx];
+  v.snatnPressed =!v.snatnPressed;
+  v.snatn = (v.snatn||0) + (v.snatnPressed? 1 : -1);
+  localStorage.setItem('snatn_vids', JSON.stringify(vids));
+  document.getElementById('snatnCnt').innerText = v.snatn;
+  document.getElementById('snatnBtn').classList.toggle('snatn', v.snatnPressed);
+  toast(v.snatnPressed? '🕉️ Snatn!' : 'Removed');
+}
+
+function toggleDesc() {
+  const box = document.getElementById('descBox');
+  box.style.display = box.style.display === 'block'? 'none' : 'block';
+}
+
+function shareVid() {
+  const v = vids[currentIdx];
+  const text = `${v.title}\n\nWatch on snatn Pro 🕉️`;
+  if(navigator.share) {
+    navigator.share({title: v.title, text: text});
+  } else {
+    navigator.clipboard.writeText(text);
+    toast('Link Copied!');
+  }
+}
+
+function renderRelated(cat, currentIdx) {
+  const related = vids.filter((v,i) => i!== currentIdx && v.category === cat).slice(0,3);
+  const el = document.getElementById('relatedVids');
+  el.innerHTML = related.map(v => `
+    <div class="video-item" onclick="openVid(${vids.indexOf(v)})">
+      ${v.type === 'youtube'? `<iframe src="https://www.youtube.com/embed/${v.ytId}?modestbranding=1&rel=0" frameborder="0"></iframe>` : `<video src="${v.url}" muted></video>`}
+      <div class="video-info">
+        <div class="video-title">${v.title}</div>
+        <div class="video-meta">${v.user}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function filter(cat, btn) {
+  document.querySelectorAll('.filters button').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  if(cat === 'all') renderVids();
+  else if(cat === 'trending') renderVids([...vids].sort((a,b) => b.views - a.views).slice(0,10));
+  else renderVids(vids.filter(v => v.category === cat));
+}
+
+function searchVid() {
+  const q = document.getElementById('search').value.toLowerCase();
+  renderVids(vids.filter(v => v.title.toLowerCase().includes(q) || v.user.toLowerCase().includes(q)));
+}
+
+function sendContact(){
+  const name = document.getElementById('contactName').value.trim();
+  const email = document.getElementById('contactEmail').value.trim();
+  const msg = document.getElementById('contactMsg').value.trim();
+  if(!name ||!email ||!msg) return toast('सभी Field भरें');
+  if(!/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(email)) return toast('Sahi Email dalo');
+  const whatsappMsg = `*snatn Pro Contact*%0A%0AName: ${name}%0AEmail: ${email}%0AMessage: ${msg}`;
+  window.open(`https://wa.me/919876543210?text=${whatsappMsg}`, '_blank');
+  document.getElementById('contactName').value = '';
+  document.getElementById('contactEmail').value = '';
+  document.getElementById('contactMsg').value = '';
+  toast('WhatsApp Open हो गया! ✅');
+}
+
+// Login Expiry Check
+const loginExpiry = localStorage.getItem('snatn_login_expiry');
+if(loginExpiry && Date.now() > loginExpiry){
+  localStorage.removeItem('snatn_user');
+  localStorage.removeItem('snatn_login_expiry');
+  user = null;
+}
+
+// Init
+renderVids();
+</script>
+
+</body>
+</html>
