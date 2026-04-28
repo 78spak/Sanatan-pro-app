@@ -81,7 +81,7 @@ footer{background:#212121;padding:25px 15px;margin-top:40px;border-top:1px solid
     <div style="background:#333;padding:20px;border-radius:12px;margin-bottom:15px">
       <h3 style="color:#ff6b00;margin-bottom:10px">🕉️ snatn Pro</h3>
       <p style="margin:10px 0;font-size:15px">📧 Email: <a href="mailto:snatn@gmail.com" style="color:#065fd4">snatn@gmail.com</a></p>
-      <p style="margin:10px 0;font-size:15px">📱 WhatsApp: <a href="https://wa.me/91+7851946473" style="color:#25D366">+91 98765 43210</a></p>
+      <p style="margin:10px 0;font-size:15px">📱 WhatsApp: <a href="https://wa.me/91+7851946473" style="color:#25D366">+91 7851946473</a></p>
       <p style="margin:10px 0;font-size:15px">📍 Location: Doongri Kalan, Rajasthan, India</p>
       <p style="margin:10px 0;font-size:15px">⏰ Time: 9 AM - 9 PM</p>
     </div>
@@ -342,7 +342,7 @@ function renderVids(list = vids) {
     return `
     <div class="video-item">
       ${user && v.user === user.name? `<button class="del-btn" onclick="event.stopPropagation();deleteVid(${vids.indexOf(v)})">×</button>` : ''}
-      ${isYT? '<div class="yt-badge">▶️ YT</div>' : ''}
+      
       <div onclick="openVid(${vids.indexOf(v)})">
         ${thumbnail}
         <div class="video-info">
